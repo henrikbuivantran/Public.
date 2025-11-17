@@ -1,0 +1,89 @@
+<!doctype html>
+updateUI();
+}
+
+
+function draw(){
+// background
+ctx.clearRect(0,0,canvas.width,canvas.height);
+// grid (subtle)
+ctx.fillStyle = '#071827';
+ctx.fillRect(0,0,canvas.width,canvas.height);
+
+
+// food
+if(food){
+ctx.fillStyle = '#ff6b6b';
+ctx.beginPath();
+ctx.arc((food.x+0.5)*cell,(food.y+0.5)*cell,cell*0.42,0,Math.PI*2);
+ctx.fill();
+ctx.fillStyle = 'rgba(255,255,255,.06)';
+ctx.fillRect(food.x*cell+cell*0.08, food.y*cell+cell*0.08, cell*0.84, cell*0.84);
+}
+
+
+// snake
+for(let i=snake.length-1;i>=0;i--){
+const s = snake[i];
+const t = i===0 ? 1.0 : Math.max(0.3,1 - i/snake.length);
+const r = Math.max(4, cell*0.36);
+ctx.fillStyle = `rgba(124,58,237,${t.toFixed(2)})`;
+ctx.beginPath();
+ctx.ellipse((s.x+0.5)*cell,(s.y+0.5)*cell,r,r*0.8,0,0,Math.PI*2);
+ctx.fill();
+}
+
+
+// HUD small
+ctx.fillStyle = 'rgba(255,255,255,.04)';
+ctx.fillRect(6,6,120,28);
+ctx.fillStyle = '#cfe7ff';
+ctx.font = '12px system-ui,Segoe UI,Roboto';
+ctx.fillText('Score: '+score,12,26);
+}
+
+
+function loop(ts){
+if(!lastTime) lastTime = ts;
+const dt = ts - lastTime; lastTime = ts;
+acc += dt;
+const interval = 1000 / speed;
+if(running && acc >= interval){
+acc = 0;
+step();
+}
+draw();
+requestAnimationFrame(loop);
+}
+
+
+// controls
+window.addEventListener('keydown', e=>{
+const k = e.key.toLowerCase();
+if(k==='arrowup' || k==='w') { if(dir.y!==1){ dir={x:0,y:-1}; } }
+if(k==='arrowdown' || k==='s') { if(dir.y!==-1){ dir={x:0,y:1}; } }
+if(k==='arrowleft' || k==='a') { if(dir.x!==1){ dir={x:-1,y:0}; } }
+if(k==='arrowright' || k==='d') { if(dir.x!==-1){ dir={x:1,y:0}; } }
+if(k===' ') { running = !running; }
+if(k==='r') { reset(); running = true; }
+if(k==='m') { mul7 = !mul7; document.getElementById('mul7').checked = mul7; }
+});
+
+
+// buttons
+document.getElementById('play').addEventListener('click', ()=>{ running = true; });
+document.getElementById('pause').addEventListener('click', ()=>{ running = false; });
+document.getElementById('reset').addEventListener('click', ()=>{ reset(); running = true; });
+document.getElementById('mul7').addEventListener('change', e=>{ mul7 = e.target.checked; });
+
+
+// start
+placeFood();
+updateUI();
+requestAnimationFrame(loop);
+
+
+})();
+</script>
+</body>
+</html>
